@@ -1,0 +1,1376 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>NEURAL-NET // OVERRIDE</title>
+<style>
+  :root {
+    --bg: #070b12;
+    --panel: #0e1624;
+    --panel-alt: #131f33;
+    --border: #1e3152;
+    --accent: #38bdf8;
+    --accent-2: #84cc16;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --text: #e2e8f0;
+    --muted: #94a3b8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
+  body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 40px; }
+  header {
+    background: linear-gradient(90deg, #0b1322, #111d33);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand { font-weight: 800; letter-spacing: 1px; color: var(--accent); font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+  .brand span { color: var(--accent-2); }
+  .top-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select, input, button {
+    background: var(--panel-alt);
+    color: var(--text);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 10px;
+    font-size: 0.85rem;
+  }
+  button { cursor: pointer; font-weight: 600; transition: 0.15s ease; }
+  button:hover:not(:disabled) { border-color: var(--accent); background: #192944; }
+  button:disabled { opacity: 0.45; cursor: not-allowed; }
+  .btn-primary { background: #0284c7; border-color: #38bdf8; color: #fff; }
+  .btn-primary:hover:not(:disabled) { background: #0369a1; }
+  .btn-lime { background: #4d7c0f; border-color: #84cc16; color: #fff; }
+  .btn-lime:hover:not(:disabled) { background: #3f6212; }
+  .btn-warn { background: #b45309; border-color: #f59e0b; color: #fff; }
+  .btn-danger { background: #991b1b; border-color: #ef4444; color: #fff; }
+
+  .container { max-width: 1180px; margin: 0 auto; padding: 14px; }
+
+  /* Resource Bar */
+  .res-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .res-card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 12px;
+  }
+  .res-title { font-size: 0.75rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.5px; display: flex; justify-content: space-between; }
+  .res-val { font-size: 1.25rem; font-weight: 800; margin-top: 2px; }
+  .res-rate { font-size: 0.75rem; color: var(--accent-2); margin-top: 2px; }
+
+  /* Turbo & Heat */
+  .turbo-bar {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .heat-wrap { flex: 1; min-width: 220px; }
+  .heat-label { display: flex; justify-content: space-between; font-size: 0.8rem; margin-bottom: 4px; }
+  .progress-bg { width: 100%; height: 10px; background: #090e17; border-radius: 99px; overflow: hidden; border: 1px solid var(--border); }
+  .progress-fill { height: 100%; transition: width 0.25s ease, background 0.25s ease; }
+  .blink-danger { animation: pulseDanger 0.8s infinite alternate; }
+  @keyframes pulseDanger { from { box-shadow: 0 0 0px var(--danger); } to { box-shadow: 0 0 12px var(--danger); border-color: var(--danger); } }
+
+  /* Active Routes */
+  .routes-box {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    margin-bottom: 12px;
+  }
+  .routes-header { font-size: 0.85rem; font-weight: 700; color: var(--accent); margin-bottom: 8px; display: flex; justify-content: space-between; }
+  .route-item {
+    background: var(--panel-alt);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 8px 10px;
+    margin-bottom: 6px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    font-size: 0.82rem;
+  }
+
+  /* Nav Tabs */
+  .tabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+    border-bottom: 1px solid var(--border);
+    padding-bottom: 10px;
+  }
+  .tab-btn { background: var(--panel); padding: 8px 12px; font-size: 0.82rem; }
+  .tab-btn.active { background: var(--accent); color: #04101d; border-color: var(--accent); font-weight: 800; }
+
+  /* Cards Grid */
+  .grid-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+    gap: 12px;
+  }
+  .card {
+    background: var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .card-head { display: flex; justify-content: space-between; align-items: center; }
+  .card-title { font-weight: 700; font-size: 0.98rem; color: #fff; }
+  .badge { background: var(--panel-alt); border: 1px solid var(--border); padding: 2px 8px; border-radius: 99px; font-size: 0.75rem; color: var(--accent); font-weight: 700; }
+  .card-desc { font-size: 0.8rem; color: var(--muted); line-height: 1.35; }
+  .cost-line { font-size: 0.78rem; color: #cbd5e1; background: #090f1a; padding: 6px 8px; border-radius: 6px; border: 1px solid #17253d; }
+
+  /* Tables */
+  table { width: 100%; border-collapse: collapse; font-size: 0.83rem; background: var(--panel); border-radius: 8px; overflow: hidden; }
+  th, td { padding: 9px 10px; border-bottom: 1px solid var(--border); text-align: left; }
+  th { background: var(--panel-alt); color: var(--accent); font-size: 0.76rem; text-transform: uppercase; }
+
+  .queue-banner {
+    background: #102138;
+    border: 1px solid #254775;
+    border-radius: 8px;
+    padding: 10px 12px;
+    margin-bottom: 12px;
+    font-size: 0.82rem;
+  }
+  .log-box {
+    background: #060910;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px;
+    max-height: 180px;
+    overflow-y: auto;
+    font-size: 0.78rem;
+    color: var(--muted);
+    margin-top: 14px;
+  }
+  .log-box div { margin-bottom: 4px; border-bottom: 1px dashed #131d30; padding-bottom: 3px; }
+  .two-col { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 12px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="brand">⚡ NEURAL-NET <span>// OVERRIDE</span></div>
+  <div class="top-controls">
+    <select id="nodeSelector" onchange="switchNode(this.value)"></select>
+    <button onclick="simTime(600)" title="Adelantar 10 minutos">+10m</button>
+    <button onclick="simTime(3600)" title="Adelantar 1 hora">+1h</button>
+    <button class="btn-lime" onclick="grantDemoBoost()" title="Inyectar recursos de prueba">+Recursos Prueba</button>
+    <button class="btn-danger" onclick="resetGame()">Reiniciar</button>
+  </div>
+</header>
+
+<div class="container">
+  <!-- Recursos -->
+  <div class="res-grid" id="resBar"></div>
+
+  <!-- Modo Turbo y Calor -->
+  <div class="turbo-bar" id="turboPanel">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <button id="turboBtn" onclick="toggleTurbo()">🔥 Modo Turbo: OFF</button>
+      <span id="turboStatus" style="font-size:0.8rem;color:var(--muted);">Producción estándar (1.0x)</span>
+    </div>
+    <div class="heat-wrap">
+      <div class="heat-label">
+        <span>Temperatura del Núcleo</span>
+        <span id="heatText">0%</span>
+      </div>
+      <div class="progress-bg">
+        <div class="progress-fill" id="heatFill" style="width:0%;background:var(--accent-2);"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Rutas Activas -->
+  <div class="routes-box">
+    <div class="routes-header">
+      <span>🛰️ Rutas Activas (<span id="routeCount">0/1</span>)</span>
+      <span style="font-size:0.75rem;color:var(--muted);">Cancela una ruta en ida para retornar en el mismo tiempo transcurrido</span>
+    </div>
+    <div id="routesList"></div>
+  </div>
+
+  <!-- Pestañas -->
+  <div class="tabs" id="navTabs"></div>
+
+  <!-- Contenido Principal -->
+  <div id="mainView"></div>
+
+  <!-- Registro de Actividad -->
+  <div class="log-box" id="eventLog"></div>
+</div>
+
+<script>
+const STORAGE_KEY = 'neural_net_override_v1';
+
+const BUILDINGS = {
+  nucleo: { name: 'Núcleo de Cómputo', desc: 'Genera Cómputo continuo para procesar mejoras y agentes.', baseCost: { c: 60, d: 20, t: 0 }, factor: 1.5, baseTime: 10 },
+  extractor: { name: 'Extractor de Datos', desc: 'Recolecta Datos de la red abierta de forma constante.', baseCost: { c: 50, d: 25, t: 0 }, factor: 1.5, baseTime: 10 },
+  generador: { name: 'Generador de Tokens', desc: 'Minería limpia de Tokens para operaciones y rutas.', baseCost: { c: 80, d: 40, t: 10 }, factor: 1.55, baseTime: 14 },
+  repetidor: { name: 'Repetidor de Señal', desc: 'Aumenta la Señal disponible para mantener edificios activos.', baseCost: { c: 40, d: 30, t: 5 }, factor: 1.45, baseTime: 8 },
+  laboratorio: { name: 'Laboratorio IA', desc: 'Desbloquea y acelera las investigaciones de red.', baseCost: { c: 150, d: 120, t: 30 }, factor: 1.7, baseTime: 20 },
+  taller: { name: 'Taller de Bots', desc: 'Compila agentes autónomos y defensas de nodo.', baseCost: { c: 180, d: 100, t: 25 }, factor: 1.65, baseTime: 18 }
+};
+
+const RESEARCH = {
+  multitarea: { name: 'Multitarea', desc: '+1 Ruta Activa simultánea por nivel.', req: { laboratorio: 1 }, baseCost: { c: 200, d: 180, t: 40 }, factor: 1.8, baseTime: 25 },
+  rastreo: { name: 'Rastreo', desc: 'Mejora la precisión al espiar nodos rivales.', req: { laboratorio: 1 }, baseCost: { c: 140, d: 160, t: 25 }, factor: 1.65, baseTime: 18 },
+  velocidad: { name: 'Velocidad de Red', desc: '+12% velocidad de desplazamiento de rutas por nivel.', req: { laboratorio: 2 }, baseCost: { c: 220, d: 200, t: 50 }, factor: 1.75, baseTime: 22 },
+  ataque: { name: 'Potencia de Ataque', desc: '+10% daño ofensivo de tus bots por nivel.', req: { laboratorio: 2 }, baseCost: { c: 250, d: 150, t: 60 }, factor: 1.75, baseTime: 24 },
+  escudos: { name: 'Escudos', desc: '+10% absorción de escudo por nivel.', req: { laboratorio: 2 }, baseCost: { c: 200, d: 220, t: 55 }, factor: 1.75, baseTime: 24 },
+  blindaje: { name: 'Blindaje', desc: '+10% integridad estructural de agentes por nivel.', req: { laboratorio: 1 }, baseCost: { c: 180, d: 140, t: 35 }, factor: 1.7, baseTime: 20 },
+  expansion: { name: 'Expansión de Red', desc: 'Permite controlar +1 Nodo adicional por nivel.', req: { laboratorio: 3 }, baseCost: { c: 400, d: 350, t: 120 }, factor: 2.0, baseTime: 35 }
+};
+
+const UNITS = {
+  sonda: { name: 'Sonda Espía', type: 'bot', desc: 'Explora nodos sin iniciar combate.', cost: { c: 40, d: 60, t: 10 }, time: 4, atk: 5, shd: 10, hp: 30, cap: 5, speed: 300 },
+  cargueroL: { name: 'Carguero Ligero', type: 'bot', desc: 'Transporte rápido para saqueo y envíos.', cost: { c: 120, d: 80, t: 20 }, time: 8, atk: 15, shd: 25, hp: 120, cap: 500, speed: 160 },
+  cargueroP: { name: 'Carguero Pesado', type: 'bot', desc: 'Gran capacidad de carga para botines grandes.', cost: { c: 320, d: 240, t: 60 }, time: 15, atk: 30, shd: 60, hp: 350, cap: 2500, speed: 110 },
+  gusano: { name: 'Gusano', type: 'bot', desc: 'Unidad ligera de ataque rápido en enjambre.', cost: { c: 150, d: 70, t: 25 }, time: 9, atk: 55, shd: 20, hp: 110, cap: 60, speed: 190 },
+  troyano: { name: 'Troyano', type: 'bot', desc: 'Infiltrador equilibrado contra escudos.', cost: { c: 360, d: 220, t: 75 }, time: 16, atk: 140, shd: 85, hp: 290, cap: 150, speed: 150 },
+  ransomware: { name: 'Ransomware', type: 'bot', desc: 'Artillería pesada de alto impacto.', cost: { c: 900, d: 650, t: 220 }, time: 30, atk: 420, shd: 240, hp: 850, cap: 600, speed: 100 },
+  recolector: { name: 'Recolector', type: 'bot', desc: 'Recoge Escombros de Datos y Tokens tras combates.', cost: { c: 260, d: 180, t: 45 }, time: 12, atk: 10, shd: 35, hp: 200, cap: 1500, speed: 130 },
+  colonizador: { name: 'Colonizador', type: 'bot', desc: 'Toma un slot vacío del clúster como nuevo Nodo.', cost: { c: 1200, d: 1000, t: 400 }, time: 45, atk: 20, shd: 100, hp: 600, cap: 1000, speed: 90 },
+  firewall: { name: 'Torreta Firewall', type: 'def', desc: 'Defensa fija básica del nodo.', cost: { c: 110, d: 60, t: 15 }, time: 6, atk: 65, shd: 30, hp: 140, cap: 0, speed: 0 },
+  centinela: { name: 'Núcleo Centinela', type: 'def', desc: 'Batería defensiva pesada con alto escudo.', cost: { c: 450, d: 300, t: 90 }, time: 18, atk: 220, shd: 180, hp: 520, cap: 0, speed: 0 }
+};
+
+const MODULES_CATALOG = [
+  { id: 'mod_cpu', name: 'Chip Cuántico +15%', stat: 'cProd', bonus: 0.15, desc: '+15% producción de Cómputo en este nodo.' },
+  { id: 'mod_data', name: 'Filtro Neuronal +15%', stat: 'dProd', bonus: 0.15, desc: '+15% extracción de Datos en este nodo.' },
+  { id: 'mod_tok', name: 'Optimizador Token +15%', stat: 'tProd', bonus: 0.15, desc: '+15% generación de Tokens en este nodo.' },
+  { id: 'mod_cool', name: 'Disipador Líquido', stat: 'cool', bonus: 0.35, desc: 'Reduce un 35% la subida de calor en Modo Turbo.' }
+];
+
+const NPCS = [
+  { slot: 2, name: 'Botnet_Kestrel', rating: 420, res: { c: 950, d: 720, t: 210 }, fleet: { gusano: 8, firewall: 5 } },
+  { slot: 4, name: 'Nodo_Sombra_09', rating: 1180, res: { c: 2400, d: 1900, t: 540 }, fleet: { gusano: 16, troyano: 6, firewall: 10, centinela: 3 } },
+  { slot: 7, name: 'Cluster_Valkiria', rating: 2650, res: { c: 5800, d: 4600, t: 1450 }, fleet: { gusano: 30, troyano: 14, ransomware: 4, centinela: 8 } },
+  { slot: 9, name: 'IA_Soberana_X', rating: 5400, res: { c: 12500, d: 9800, t: 3200 }, fleet: { troyano: 28, ransomware: 12, firewall: 35, centinela: 15 } }
+];
+
+function createInitialState() {
+  return {
+    tab: 'infra',
+    activeNode: 0,
+    lastTick: Date.now(),
+    research: { multitarea: 0, rastreo: 0, velocidad: 0, ataque: 0, escudos: 0, blindaje: 0, expansion: 0 },
+    activeResearch: null,
+    routes: [],
+    inventory: ['mod_cpu'],
+    debris: { 2: { c: 300, d: 200, t: 50 }, 7: { c: 900, d: 650, t: 180 } },
+    radarEvents: [
+      { slot: 3, title: 'Fuga de Datos Abierta', res: { c: 400, d: 950, t: 120 }, expiresAt: Date.now() + 300000 }
+    ],
+    logs: ['Sistema NEURAL-NET // OVERRIDE iniciado correctamente.'],
+    nodes: [
+      {
+        id: 0,
+        slot: 1,
+        name: 'Nodo Central [1:104:1]',
+        res: { c: 650, d: 500, t: 180 },
+        buildings: { nucleo: 2, extractor: 2, generador: 1, repetidor: 2, laboratorio: 1, taller: 1 },
+        buildQueue: [],
+        units: { sonda: 2, cargueroL: 3, cargueroP: 0, gusano: 5, troyano: 1, ransomware: 0, recolector: 1, colonizador: 0, firewall: 3, centinela: 0 },
+        unitQueue: null,
+        equipped: [null, null],
+        turbo: false,
+        heat: 0,
+        overheated: false
+      }
+    ]
+  };
+}
+
+let state = loadState();
+let unitDrafts = {};
+let simInputs = { myGusano: 10, myTroyano: 4, myRansom: 1, enGusano: 12, enTroyano: 5, enCentinela: 2 };
+let lastSimReport = '';
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.nodes && parsed.nodes.length) return parsed;
+    }
+  } catch (e) {}
+  return createInitialState();
+}
+
+function saveState() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+}
+
+function resetGame() {
+  if (!confirm('¿Reiniciar toda la partida local desde cero?')) return;
+  localStorage.removeItem(STORAGE_KEY);
+  state = createInitialState();
+  lastSimReport = '';
+  saveState();
+  renderAll();
+}
+
+function addLog(msg) {
+  const t = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  state.logs.unshift(`[${t}] ${msg}`);
+  if (state.logs.length > 35) state.logs.pop();
+}
+
+function getNode() {
+  return state.nodes[state.activeNode] || state.nodes[0];
+}
+
+function getBuildCost(key, lvl) {
+  const b = BUILDINGS[key];
+  const mult = Math.pow(b.factor, lvl);
+  return {
+    c: Math.floor(b.baseCost.c * mult),
+    d: Math.floor(b.baseCost.d * mult),
+    t: Math.floor(b.baseCost.t * mult),
+    time: Math.max(4, Math.floor(b.baseTime * Math.pow(1.35, lvl)))
+  };
+}
+
+function getResearchCost(key, lvl) {
+  const r = RESEARCH[key];
+  const mult = Math.pow(r.factor, lvl);
+  const labLvl = Math.max(1, getNode().buildings.laboratorio || 1);
+  return {
+    c: Math.floor(r.baseCost.c * mult),
+    d: Math.floor(r.baseCost.d * mult),
+    t: Math.floor(r.baseCost.t * mult),
+    time: Math.max(5, Math.floor((r.baseTime * Math.pow(1.4, lvl)) / (1 + (labLvl - 1) * 0.15)))
+  };
+}
+
+function getNodeStats(node) {
+  const b = node.buildings;
+  const signalCap = 25 + b.repetidor * 30;
+  const signalUsed = b.nucleo * 6 + b.extractor * 6 + b.generador * 8 + b.laboratorio * 5 + b.taller * 5;
+  const signalFactor = signalUsed <= signalCap ? 1 : Math.max(0.35, signalCap / signalUsed);
+
+  let cBonus = 1, dBonus = 1, tBonus = 1, coolBonus = 0;
+  (node.equipped || []).forEach(mid => {
+    const m = MODULES_CATALOG.find(x => x.id === mid);
+    if (!m) return;
+    if (m.stat === 'cProd') cBonus += m.bonus;
+    if (m.stat === 'dProd') dBonus += m.bonus;
+    if (m.stat === 'tProd') tBonus += m.bonus;
+    if (m.stat === 'cool') coolBonus += m.bonus;
+  });
+
+  const turboMult = node.overheated ? 0.5 : (node.turbo ? 1.85 : 1.0);
+  const cRate = (8 + b.nucleo * 14 * Math.pow(1.12, b.nucleo)) * signalFactor * cBonus * turboMult;
+  const dRate = (6 + b.extractor * 11 * Math.pow(1.12, b.extractor)) * signalFactor * dBonus * turboMult;
+  const tRate = (3 + b.generador * 6 * Math.pow(1.12, b.generador)) * signalFactor * tBonus * turboMult;
+
+  return { signalCap, signalUsed, signalFactor, cRate, dRate, tRate, coolBonus };
+}
+
+function canAfford(res, cost) {
+  return res.c >= cost.c && res.d >= cost.d && res.t >= cost.t;
+}
+
+function payCost(res, cost) {
+  res.c -= cost.c;
+  res.d -= cost.d;
+  res.t -= cost.t;
+}
+
+function advanceSimulation(dtSec) {
+  if (dtSec <= 0) return;
+  const now = Date.now();
+
+  state.nodes.forEach(node => {
+    const st = getNodeStats(node);
+    node.res.c += (st.cRate / 60) * dtSec;
+    node.res.d += (st.dRate / 60) * dtSec;
+    node.res.t += (st.tRate / 60) * dtSec;
+
+    // Heat / Overheat
+    if (node.overheated) {
+      node.heat = Math.max(0, node.heat - 3.5 * dtSec);
+      if (node.heat === 0) {
+        node.overheated = false;
+        addLog(`${node.name}: Enfriamiento completado. Sistemas normales.`);
+      }
+    } else if (node.turbo) {
+      const heatGain = Math.max(0.8, 3.2 * (1 - st.coolBonus)) * dtSec;
+      node.heat = Math.min(100, node.heat + heatGain);
+      if (node.heat >= 100) {
+        node.turbo = false;
+        node.overheated = true;
+        addLog(`⚠️ ${node.name}: ¡Sobrecalentamiento! Producción reducida al 50% hasta enfriar.`);
+      }
+    } else {
+      node.heat = Math.max(0, node.heat - 2.2 * dtSec);
+    }
+
+    // Build queue (max 2)
+    if (node.buildQueue.length > 0) {
+      let rem = dtSec;
+      while (rem > 0 && node.buildQueue.length > 0) {
+        const cur = node.buildQueue[0];
+        if (cur.remaining <= rem) {
+          rem -= cur.remaining;
+          node.buildings[cur.key] = (node.buildings[cur.key] || 0) + 1;
+          addLog(`🏗️ ${node.name}: ${BUILDINGS[cur.key].name} subió a Nivel ${node.buildings[cur.key]}.`);
+          node.buildQueue.shift();
+        } else {
+          cur.remaining -= rem;
+          rem = 0;
+        }
+      }
+    }
+
+    // Unit queue
+    if (node.unitQueue) {
+      let rem = dtSec;
+      while (rem > 0 && node.unitQueue) {
+        if (node.unitQueue.remaining <= rem) {
+          rem -= node.unitQueue.remaining;
+          node.units[node.unitQueue.key] = (node.units[node.unitQueue.key] || 0) + 1;
+          node.unitQueue.count -= 1;
+          if (node.unitQueue.count <= 0) {
+            addLog(`🤖 ${node.name}: Compilación completada (${UNITS[node.unitQueue.key].name}).`);
+            node.unitQueue = null;
+          } else {
+            node.unitQueue.remaining = node.unitQueue.perUnitTime;
+          }
+        } else {
+          node.unitQueue.remaining -= rem;
+          rem = 0;
+        }
+      }
+    }
+  });
+
+  // Global Research
+  if (state.activeResearch) {
+    if (state.activeResearch.remaining <= dtSec) {
+      const k = state.activeResearch.key;
+      state.research[k] = (state.research[k] || 0) + 1;
+      addLog(`🧬 Investigación completada: ${RESEARCH[k].name} Nivel ${state.research[k]}.`);
+      state.activeResearch = null;
+    } else {
+      state.activeResearch.remaining -= dtSec;
+    }
+  }
+
+  // Routes
+  for (let i = state.routes.length - 1; i >= 0; i--) {
+    const r = state.routes[i];
+    r.elapsed += dtSec;
+    if (r.elapsed >= r.duration) {
+      if (r.phase === 'outbound') {
+        resolveRouteArrival(r);
+      } else {
+        const origin = state.nodes.find(n => n.id === r.originId) || state.nodes[0];
+        Object.keys(r.fleet).forEach(u => {
+          origin.units[u] = (origin.units[u] || 0) + r.fleet[u];
+        });
+        origin.res.c += r.cargo.c || 0;
+        origin.res.d += r.cargo.d || 0;
+        origin.res.t += r.cargo.t || 0;
+        addLog(`✅ Ruta regresó a ${origin.name} (+${Math.floor(r.cargo.c)} C, +${Math.floor(r.cargo.d)} D, +${Math.floor(r.cargo.t)} T).`);
+        state.routes.splice(i, 1);
+      }
+    }
+  }
+
+  // Radar events expiry & respawn
+  state.radarEvents = (state.radarEvents || []).filter(ev => ev.expiresAt > now);
+  if (state.radarEvents.length === 0 && Math.random() < 0.05) {
+    const busySlots = new Set([1, ...state.nodes.map(n => n.slot), ...NPCS.map(n => n.slot)]);
+    const freeSlots = [3, 5, 6, 8, 10].filter(s => !busySlots.has(s));
+    if (freeSlots.length) {
+      const sl = freeSlots[Math.floor(Math.random() * freeSlots.length)];
+      const isToken = Math.random() > 0.5;
+      state.radarEvents.push({
+        slot: sl,
+        title: isToken ? 'Nodo Inestable con Tokens' : 'Fuga de Datos Abierta',
+        res: isToken ? { c: 350, d: 300, t: 320 } : { c: 500, d: 1100, t: 90 },
+        expiresAt: now + 240000
+      });
+      addLog(`📡 Radar [1:104:${sl}]: Detectado evento temporal.`);
+    }
+  }
+}
+
+function resolveRouteArrival(r) {
+  const origin = state.nodes.find(n => n.id === r.originId) || state.nodes[0];
+
+  if (r.mission === 'transport') {
+    const dest = state.nodes.find(n => n.slot === r.targetSlot);
+    if (dest) {
+      dest.res.c += r.cargo.c;
+      dest.res.d += r.cargo.d;
+      dest.res.t += r.cargo.t;
+      addLog(`📦 Envío entregado en ${dest.name}.`);
+    }
+    r.cargo = { c: 0, d: 0, t: 0 };
+    r.phase = 'returning';
+    r.elapsed = 0;
+    return;
+  }
+
+  if (r.mission === 'colonize') {
+    const maxNodes = 1 + (state.research.expansion || 0);
+    const occupied = state.nodes.some(n => n.slot === r.targetSlot) || NPCS.some(n => n.slot === r.targetSlot);
+    if (!occupied && state.nodes.length < maxNodes) {
+      const newId = state.nodes.length;
+      state.nodes.push({
+        id: newId,
+        slot: r.targetSlot,
+        name: `Nodo Secundario [1:104:${r.targetSlot}]`,
+        res: { c: 400 + (r.cargo.c || 0), d: 300 + (r.cargo.d || 0), t: 100 + (r.cargo.t || 0) },
+        buildings: { nucleo: 1, extractor: 1, generador: 1, repetidor: 1, laboratorio: 0, taller: 0 },
+        buildQueue: [],
+        units: { sonda: 0, cargueroL: 0, cargueroP: 0, gusano: 0, troyano: 0, ransomware: 0, recolector: 0, colonizador: 0, firewall: 0, centinela: 0 },
+        unitQueue: null,
+        equipped: [null, null],
+        turbo: false,
+        heat: 0,
+        overheated: false
+      });
+      addLog(`🌐 ¡Nuevo Nodo colonizado en [1:104:${r.targetSlot}]!`);
+      state.routes = state.routes.filter(x => x !== r);
+      return;
+    } else {
+      addLog(`⚠️ No se pudo colonizar [1:104:${r.targetSlot}]. Colonizador regresando.`);
+      r.phase = 'returning';
+      r.elapsed = 0;
+      return;
+    }
+  }
+
+  if (r.mission === 'collect') {
+    const deb = state.debris[r.targetSlot];
+    const evIdx = state.radarEvents.findIndex(e => e.slot === r.targetSlot);
+    let pool = deb || (evIdx >= 0 ? state.radarEvents[evIdx].res : null);
+    if (pool) {
+      let cap = getFleetCargoCap(r.fleet);
+      const takeC = Math.min(pool.c, Math.floor(cap * 0.4)); cap -= takeC;
+      const takeD = Math.min(pool.d, Math.floor(cap * 0.6)); cap -= takeD;
+      const takeT = Math.min(pool.t, cap);
+      pool.c -= takeC; pool.d -= takeD; pool.t -= takeT;
+      r.cargo.c += takeC; r.cargo.d += takeD; r.cargo.t += takeT;
+      if (pool.c + pool.d + pool.t <= 5) {
+        delete state.debris[r.targetSlot];
+        if (evIdx >= 0) state.radarEvents.splice(evIdx, 1);
+      }
+      addLog(`🧲 Recolección exitosa en [1:104:${r.targetSlot}].`);
+    }
+    r.phase = 'returning';
+    r.elapsed = 0;
+    return;
+  }
+
+  if (r.mission === 'spy') {
+    const npc = NPCS.find(n => n.slot === r.targetSlot);
+    if (npc) {
+      addLog(`👁️ Espionaje en ${npc.name}: ${npc.res.c} Cómputo, ${npc.res.d} Datos, ${npc.res.t} Tokens | Defensas: ${JSON.stringify(npc.fleet)}`);
+    }
+    r.phase = 'returning';
+    r.elapsed = 0;
+    return;
+  }
+
+  if (r.mission === 'attack') {
+    const npc = NPCS.find(n => n.slot === r.targetSlot);
+    if (npc) {
+      const battle = simulateBattle(r.fleet, npc.fleet, state.research, { ataque: 1, escudos: 1, blindaje: 1 });
+      r.fleet = battle.attackerSurvivors;
+      if (battle.winner === 'attacker') {
+        let cap = getFleetCargoCap(r.fleet);
+        const lootC = Math.min(Math.floor(npc.res.c * 0.5), Math.floor(cap * 0.45)); cap -= lootC;
+        const lootD = Math.min(Math.floor(npc.res.d * 0.5), Math.floor(cap * 0.65)); cap -= lootD;
+        const lootT = Math.min(Math.floor(npc.res.t * 0.5), cap);
+        npc.res.c -= lootC; npc.res.d -= lootD; npc.res.t -= lootT;
+        r.cargo.c += lootC; r.cargo.d += lootD; r.cargo.t += lootT;
+        addLog(`⚔️ ¡Victoria contra ${npc.name}! Botín: +${lootC} C, +${lootD} D, +${lootT} T.`);
+      } else {
+        addLog(`💥 Derrota en ${npc.name}. Tus supervivientes regresan.`);
+      }
+      if (battle.debris.c + battle.debris.d > 0) {
+        state.debris[r.targetSlot] = state.debris[r.targetSlot] || { c: 0, d: 0, t: 0 };
+        state.debris[r.targetSlot].c += battle.debris.c;
+        state.debris[r.targetSlot].d += battle.debris.d;
+      }
+    }
+    r.phase = 'returning';
+    r.elapsed = 0;
+  }
+}
+
+function getFleetCargoCap(fleet) {
+  let total = 0;
+  Object.keys(fleet).forEach(u => {
+    total += (UNITS[u]?.cap || 0) * (fleet[u] || 0);
+  });
+  return total;
+}
+
+function simulateBattle(attFleet, defFleet, attTech, defTech) {
+  const expand = (fl, tech) => {
+    const list = [];
+    Object.keys(fl).forEach(k => {
+      const u = UNITS[k];
+      if (!u) return;
+      for (let i = 0; i < (fl[k] || 0); i++) {
+        list.push({
+          key: k,
+          atk: u.atk * (1 + (tech.ataque || 0) * 0.1),
+          shd: u.shd * (1 + (tech.escudos || 0) * 0.1),
+          hp: u.hp * (1 + (tech.blindaje || 0) * 0.1),
+          maxShd: u.shd * (1 + (tech.escudos || 0) * 0.1)
+        });
+      }
+    });
+    return list;
+  };
+
+  let A = expand(attFleet, attTech);
+  let D = expand(defFleet, defTech);
+  let lostCost = { c: 0, d: 0 };
+  const log = [];
+
+  for (let round = 1; round <= 6 && A.length > 0 && D.length > 0; round++) {
+    A.forEach(u => u.shd = u.maxShd);
+    D.forEach(u => u.shd = u.maxShd);
+
+    const fire = (shooters, targets) => {
+      shooters.forEach(s => {
+        if (!targets.length) return;
+        const t = targets[Math.floor(Math.random() * targets.length)];
+        let dmg = s.atk;
+        if (t.shd >= dmg) {
+          t.shd -= dmg;
+        } else {
+          dmg -= t.shd;
+          t.shd = 0;
+          t.hp -= dmg;
+        }
+      });
+    };
+
+    fire(A, D);
+    fire(D, A);
+
+    const filterAlive = arr => arr.filter(u => {
+      if (u.hp <= 0) {
+        lostCost.c += Math.floor(UNITS[u.key].cost.c * 0.3);
+        lostCost.d += Math.floor(UNITS[u.key].cost.d * 0.3);
+        return false;
+      }
+      return true;
+    });
+
+    A = filterAlive(A);
+    D = filterAlive(D);
+    log.push(`Ronda ${round}: Atacantes vivos ${A.length} | Defensores vivos ${D.length}`);
+  }
+
+  const attackerSurvivors = {};
+  A.forEach(u => attackerSurvivors[u.key] = (attackerSurvivors[u.key] || 0) + 1);
+
+  return {
+    winner: A.length > 0 && D.length === 0 ? 'attacker' : 'defender',
+    attackerSurvivors,
+    debris: lostCost,
+    log
+  };
+}
+
+// Actions
+function switchNode(idx) {
+  state.activeNode = parseInt(idx, 10) || 0;
+  renderAll();
+}
+
+function toggleTurbo() {
+  const node = getNode();
+  if (node.overheated) return;
+  node.turbo = !node.turbo;
+  addLog(`${node.name}: Modo Turbo ${node.turbo ? 'ACTIVADO (1.85x)' : 'desactivado'}.`);
+  renderAll();
+}
+
+function queueBuilding(key) {
+  const node = getNode();
+  if (node.buildQueue.length >= 2) return;
+  const futureLevel = (node.buildings[key] || 0) + node.buildQueue.filter(q => q.key === key).length;
+  const cost = getBuildCost(key, futureLevel);
+  if (!canAfford(node.res, cost)) return;
+  payCost(node.res, cost);
+  node.buildQueue.push({ key, remaining: cost.time, total: cost.time });
+  addLog(`⏳ ${node.name}: ${BUILDINGS[key].name} añadido a la cola.`);
+  renderAll();
+}
+
+function startResearch(key) {
+  if (state.activeResearch) return;
+  const node = getNode();
+  const lvl = state.research[key] || 0;
+  const cost = getResearchCost(key, lvl);
+  if (!canAfford(node.res, cost)) return;
+  payCost(node.res, cost);
+  state.activeResearch = { key, remaining: cost.time, total: cost.time };
+  addLog(`🔬 Iniciando investigación: ${RESEARCH[key].name} Nivel ${lvl + 1}.`);
+  renderAll();
+}
+
+function buildUnits(key) {
+  const node = getNode();
+  if (node.unitQueue) return;
+  const qty = Math.max(1, parseInt(unitDrafts[key] || 1, 10));
+  const u = UNITS[key];
+  const totalCost = { c: u.cost.c * qty, d: u.cost.d * qty, t: u.cost.t * qty };
+  if (!canAfford(node.res, totalCost)) return;
+  payCost(node.res, totalCost);
+  const tallerLvl = Math.max(1, node.buildings.taller || 1);
+  const perUnitTime = Math.max(2, Math.ceil(u.time / (1 + (tallerLvl - 1) * 0.15)));
+  node.unitQueue = { key, count: qty, perUnitTime, remaining: perUnitTime };
+  addLog(`⚙️ ${node.name}: Compilando ${qty}x ${u.name}.`);
+  renderAll();
+}
+
+function launchRoute(targetSlot, mission) {
+  const maxRoutes = 1 + (state.research.multitarea || 0);
+  if (state.routes.length >= maxRoutes) {
+    alert('Has alcanzado el límite de Rutas Activas. Mejora Multitarea en Investigación.');
+    return;
+  }
+  const node = getNode();
+  const fleet = {};
+  let cargo = { c: 0, d: 0, t: 0 };
+
+  if (mission === 'spy') {
+    if ((node.units.sonda || 0) < 1) { alert('Necesitas al menos 1 Sonda Espía.'); return; }
+    node.units.sonda -= 1;
+    fleet.sonda = 1;
+  } else if (mission === 'collect') {
+    const qty = Math.min(node.units.recolector || 0, 5);
+    if (qty < 1) { alert('Necesitas al menos 1 Recolector.'); return; }
+    node.units.recolector -= qty;
+    fleet.recolector = qty;
+  } else if (mission === 'colonize') {
+    if ((node.units.colonizador || 0) < 1) { alert('Necesitas 1 Colonizador.'); return; }
+    const maxNodes = 1 + (state.research.expansion || 0);
+    if (state.nodes.length >= maxNodes) { alert('Mejora Expansión de Red para controlar otro nodo.'); return; }
+    node.units.colonizador -= 1;
+    fleet.colonizador = 1;
+  } else if (mission === 'attack') {
+    ['gusano', 'troyano', 'ransomware', 'cargueroL', 'cargueroP'].forEach(u => {
+      if ((node.units[u] || 0) > 0) {
+        fleet[u] = node.units[u];
+        node.units[u] = 0;
+      }
+    });
+    if (!Object.keys(fleet).length) { alert('No tienes bots ofensivos disponibles en este nodo.'); return; }
+  } else if (mission === 'transport') {
+    const qty = Math.min(node.units.cargueroL || 0, 3);
+    if (qty < 1) { alert('Necesitas Cargueros Ligeros para transportar recursos.'); return; }
+    const sendC = Math.min(Math.floor(node.res.c * 0.25), 400);
+    const sendD = Math.min(Math.floor(node.res.d * 0.25), 400);
+    const sendT = Math.min(Math.floor(node.res.t * 0.25), 150);
+    node.res.c -= sendC; node.res.d -= sendD; node.res.t -= sendT;
+    node.units.cargueroL -= qty;
+    fleet.cargueroL = qty;
+    cargo = { c: sendC, d: sendD, t: sendT };
+  }
+
+  const dist = Math.abs(node.slot - targetSlot) + 1;
+  const speedBonus = 1 + (state.research.velocidad || 0) * 0.12;
+  const duration = Math.max(6, Math.round((dist * 8) / speedBonus));
+
+  state.routes.push({
+    id: Date.now() + Math.random(),
+    originId: node.id,
+    originName: node.name,
+    targetSlot,
+    mission,
+    fleet,
+    cargo,
+    phase: 'outbound',
+    elapsed: 0,
+    duration
+  });
+  addLog(`🚀 Ruta (${mission.toUpperCase()}) lanzada hacia [1:104:${targetSlot}] (${duration}s).`);
+  renderAll();
+}
+
+function cancelRoute(routeId) {
+  const r = state.routes.find(x => x.id === routeId);
+  if (!r || r.phase !== 'outbound') return;
+  const returnTime = Math.max(2, Math.round(r.elapsed));
+  r.phase = 'returning';
+  r.duration = returnTime;
+  r.elapsed = 0;
+  addLog(`↩️ Ruta cancelada hacia [1:104:${r.targetSlot}]. Retornando en ${returnTime}s.`);
+  renderAll();
+}
+
+function convertResources() {
+  const node = getNode();
+  const from = document.getElementById('convFrom').value;
+  const to = document.getElementById('convTo').value;
+  const amt = Math.max(10, parseInt(document.getElementById('convAmt').value || 0, 10));
+  if (from === to) { alert('Elige dos recursos distintos.'); return; }
+  if (node.res[from] < amt) { alert('No tienes suficiente recurso origen.'); return; }
+  const rates = { c: 1, d: 1.25, t: 2.5 };
+  const received = Math.floor((amt * rates[from] / rates[to]) * 0.85);
+  node.res[from] -= amt;
+  node.res[to] += received;
+  addLog(`💱 Conversor: ${amt} ${from.toUpperCase()} → ${received} ${to.toUpperCase()}.`);
+  renderAll();
+}
+
+function exploreDeepWeb() {
+  const node = getNode();
+  const cost = { c: 120, d: 150, t: 40 };
+  if (!canAfford(node.res, cost)) { alert('Necesitas 120 Cómputo, 150 Datos y 40 Tokens.'); return; }
+  payCost(node.res, cost);
+  const roll = Math.random();
+  if (roll < 0.45) {
+    const mod = MODULES_CATALOG[Math.floor(Math.random() * MODULES_CATALOG.length)];
+    state.inventory.push(mod.id);
+    addLog(`🕳️ Deep Web: ¡Encontraste el módulo "${mod.name}"!`);
+  } else if (roll < 0.85) {
+    const tFound = 90 + Math.floor(Math.random() * 140);
+    const dFound = 200 + Math.floor(Math.random() * 250);
+    node.res.t += tFound;
+    node.res.d += dFound;
+    addLog(`🕳️ Deep Web: Bóveda descifrada (+${dFound} Datos, +${tFound} Tokens).`);
+  } else {
+    addLog(`🕳️ Deep Web: Rastreo bloqueado por cortafuegos fantasma. Sin hallazgos.`);
+  }
+  renderAll();
+}
+
+function equipModule(slotIdx, modId) {
+  const node = getNode();
+  const prev = node.equipped[slotIdx];
+  if (prev) state.inventory.push(prev);
+  if (modId) {
+    const idx = state.inventory.indexOf(modId);
+    if (idx >= 0) state.inventory.splice(idx, 1);
+    node.equipped[slotIdx] = modId;
+  } else {
+    node.equipped[slotIdx] = null;
+  }
+  renderAll();
+}
+
+function recycleModule(idx) {
+  const node = getNode();
+  state.inventory.splice(idx, 1);
+  node.res.t += 45;
+  node.res.d += 120;
+  addLog(`♻️ Módulo reciclado por +120 Datos y +45 Tokens.`);
+  renderAll();
+}
+
+function runCombatSim() {
+  const att = {
+    gusano: parseInt(document.getElementById('simMyGusano').value || 0, 10),
+    troyano: parseInt(document.getElementById('simMyTroyano').value || 0, 10),
+    ransomware: parseInt(document.getElementById('simMyRansom').value || 0, 10)
+  };
+  const def = {
+    gusano: parseInt(document.getElementById('simEnGusano').value || 0, 10),
+    troyano: parseInt(document.getElementById('simEnTroyano').value || 0, 10),
+    centinela: parseInt(document.getElementById('simEnCentinela').value || 0, 10)
+  };
+  simInputs = {
+    myGusano: att.gusano, myTroyano: att.troyano, myRansom: att.ransomware,
+    enGusano: def.gusano, enTroyano: def.troyano, enCentinela: def.centinela
+  };
+  const res = simulateBattle(att, def, state.research, { ataque: 1, escudos: 1, blindaje: 1 });
+  lastSimReport = `<strong>Resultado: ${res.winner === 'attacker' ? '✅ VICTORIA ATACANTE' : '❌ VICTORIA DEFENSOR'}</strong><br>` +
+    res.log.join('<br>') +
+    `<br>Escombros generados: ${res.debris.c} Cómputo, ${res.debris.d} Datos.`;
+  renderAll();
+}
+
+function simTime(sec) {
+  advanceSimulation(sec);
+  saveState();
+  renderAll();
+}
+
+function grantDemoBoost() {
+  const node = getNode();
+  node.res.c += 2500;
+  node.res.d += 2500;
+  node.res.t += 1000;
+  addLog(`⚡ Inyección de prueba: +2500 Cómputo, +2500 Datos, +1000 Tokens.`);
+  saveState();
+  renderAll();
+}
+
+function calcPlayerPoints() {
+  let pts = 0;
+  state.nodes.forEach(n => {
+    Object.values(n.buildings).forEach(v => pts += v * 45);
+    Object.keys(n.units).forEach(k => {
+      const u = UNITS[k];
+      pts += (n.units[k] || 0) * Math.floor((u.cost.c + u.cost.d + u.cost.t) / 25);
+    });
+  });
+  Object.values(state.research).forEach(v => pts += v * 95);
+  return pts;
+}
+
+// Rendering
+function renderAll() {
+  const node = getNode();
+  const st = getNodeStats(node);
+
+  // Node selector
+  const sel = document.getElementById('nodeSelector');
+  sel.innerHTML = state.nodes.map((n, i) => `<option value="${i}" ${i === state.activeNode ? 'selected' : ''}>${n.name}</option>`).join('');
+
+  // Resource bar
+  document.getElementById('resBar').innerHTML = `
+    <div class="res-card">
+      <div class="res-title"><span>Cómputo</span><span>⚙️</span></div>
+      <div class="res-val">${Math.floor(node.res.c).toLocaleString()}</div>
+      <div class="res-rate">+${st.cRate.toFixed(1)} / min</div>
+    </div>
+    <div class="res-card">
+      <div class="res-title"><span>Datos</span><span>📡</span></div>
+      <div class="res-val">${Math.floor(node.res.d).toLocaleString()}</div>
+      <div class="res-rate">+${st.dRate.toFixed(1)} / min</div>
+    </div>
+    <div class="res-card">
+      <div class="res-title"><span>Tokens</span><span>🪙</span></div>
+      <div class="res-val" style="color:var(--accent-2);">${Math.floor(node.res.t).toLocaleString()}</div>
+      <div class="res-rate">+${st.tRate.toFixed(1)} / min</div>
+    </div>
+    <div class="res-card">
+      <div class="res-title"><span>Señal de Red</span><span>📶</span></div>
+      <div class="res-val" style="color:${st.signalUsed > st.signalCap ? 'var(--danger)' : 'var(--accent)'};">${st.signalUsed} / ${st.signalCap}</div>
+      <div class="res-rate">Eficiencia: ${Math.round(st.signalFactor * 100)}%</div>
+    </div>
+  `;
+
+  // Turbo & Heat
+  const turboPanel = document.getElementById('turboPanel');
+  const turboBtn = document.getElementById('turboBtn');
+  const heatFill = document.getElementById('heatFill');
+  turboPanel.classList.toggle('blink-danger', node.heat >= 80 || node.overheated);
+  turboBtn.textContent = node.overheated ? '🛑 Sobrecalentado' : (node.turbo ? '🔥 Modo Turbo: ON' : '⚡ Modo Turbo: OFF');
+  turboBtn.className = node.turbo ? 'btn-warn' : '';
+  turboBtn.disabled = node.overheated;
+  document.getElementById('turboStatus').textContent = node.overheated
+    ? 'Enfriando núcleo (Producción al 50%)'
+    : (node.turbo ? 'Producción acelerada (1.85x) — Vigila el calor' : 'Producción estándar (1.0x)');
+  document.getElementById('heatText').textContent = `${Math.round(node.heat)}%`;
+  heatFill.style.width = `${node.heat}%`;
+  heatFill.style.background = node.heat >= 80 ? 'var(--danger)' : (node.heat >= 50 ? 'var(--warn)' : 'var(--accent-2)');
+
+  // Active Routes
+  const maxRoutes = 1 + (state.research.multitarea || 0);
+  document.getElementById('routeCount').textContent = `${state.routes.length}/${maxRoutes}`;
+  const rList = document.getElementById('routesList');
+  if (!state.routes.length) {
+    rList.innerHTML = `<div style="font-size:0.8rem;color:var(--muted);">No hay rutas activas en tránsito.</div>`;
+  } else {
+    rList.innerHTML = state.routes.map(r => {
+      const rem = Math.max(0, Math.ceil(r.duration - r.elapsed));
+      const pct = Math.min(100, Math.round((r.elapsed / r.duration) * 100));
+      return `
+        <div class="route-item">
+          <div style="flex:1;min-width:200px;">
+            <strong>${r.mission.toUpperCase()}</strong> → [1:104:${r.targetSlot}] (${r.phase === 'outbound' ? 'En ida' : 'Retornando'})
+            <div class="progress-bg" style="height:6px;margin-top:5px;">
+              <div class="progress-fill" style="width:${pct}%;background:${r.phase === 'outbound' ? 'var(--accent)' : 'var(--accent-2)'};"></div>
+            </div>
+          </div>
+          <span>${rem}s</span>
+          ${r.phase === 'outbound' ? `<button class="btn-danger" onclick="cancelRoute(${r.id})">Cancelar Ruta</button>` : `<span class="badge">Regresando</span>`}
+        </div>
+      `;
+    }).join('');
+  }
+
+  // Tabs
+  const tabDefs = [
+    { id: 'infra', label: '🏗️ Infraestructura' },
+    { id: 'research', label: '🧬 Investigación' },
+    { id: 'taller', label: '🤖 Taller de Bots' },
+    { id: 'radar', label: '📡 Radar [1:104]' },
+    { id: 'modules', label: '🧩 Módulos & Deep Web' },
+    { id: 'exchange', label: '💱 Conversor' },
+    { id: 'sim', label: '⚔️ Simulador' },
+    { id: 'ranking', label: '🏆 Ranking' }
+  ];
+  document.getElementById('navTabs').innerHTML = tabDefs.map(t =>
+    `<button class="tab-btn ${state.tab === t.id ? 'active' : ''}" onclick="state.tab='${t.id}';renderAll();">${t.label}</button>`
+  ).join('');
+
+  // Main View
+  const view = document.getElementById('mainView');
+  if (state.tab === 'infra') renderInfra(view, node);
+  else if (state.tab === 'research') renderResearch(view, node);
+  else if (state.tab === 'taller') renderTaller(view, node);
+  else if (state.tab === 'radar') renderRadar(view, node);
+  else if (state.tab === 'modules') renderModules(view, node);
+  else if (state.tab === 'exchange') renderExchange(view, node);
+  else if (state.tab === 'sim') renderSim(view);
+  else if (state.tab === 'ranking') renderRanking(view);
+
+  // Logs
+  document.getElementById('eventLog').innerHTML = state.logs.map(l => `<div>${l}</div>`).join('');
+}
+
+function renderInfra(view, node) {
+  const qHtml = node.buildQueue.length
+    ? node.buildQueue.map((q, i) => `<div>${i === 0 ? '🔨 En curso:' : '⏳ En cola:'} <strong>${BUILDINGS[q.key].name}</strong> (${Math.ceil(q.remaining)}s)</div>`).join('')
+    : 'Cola vacía (puedes programar hasta 2 mejoras seguidas).';
+
+  view.innerHTML = `
+    <div class="queue-banner"><strong>Cola de Construcción (${node.buildQueue.length}/2):</strong> ${qHtml}</div>
+    <div class="grid-cards">
+      ${Object.keys(BUILDINGS).map(k => {
+        const b = BUILDINGS[k];
+        const curLvl = node.buildings[k] || 0;
+        const queuedCount = node.buildQueue.filter(q => q.key === k).length;
+        const cost = getBuildCost(k, curLvl + queuedCount);
+        const disabled = node.buildQueue.length >= 2 || !canAfford(node.res, cost);
+        return `
+          <div class="card">
+            <div>
+              <div class="card-head">
+                <span class="card-title">${b.name}</span>
+                <span class="badge">Nivel ${curLvl}${queuedCount ? ` (+${queuedCount})` : ''}</span>
+              </div>
+              <p class="card-desc" style="margin-top:6px;">${b.desc}</p>
+            </div>
+            <div>
+              <div class="cost-line">Costo: <strong>${cost.c}</strong> Cómputo | <strong>${cost.d}</strong> Datos | <strong>${cost.t}</strong> Tokens • ⏱️ ${cost.time}s</div>
+              <button class="btn-primary" style="width:100%;margin-top:8px;" ${disabled ? 'disabled' : ''} onclick="queueBuilding('${k}')">
+                ${node.buildQueue.length >= 2 ? 'Cola Llena (2/2)' : `Mejorar a Nivel ${curLvl + queuedCount + 1}`}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderResearch(view, node) {
+  const labLvl = node.buildings.laboratorio || 0;
+  const activeHtml = state.activeResearch
+    ? `🔬 Investigando: <strong>${RESEARCH[state.activeResearch.key].name}</strong> (${Math.ceil(state.activeResearch.remaining)}s restantes)`
+    : 'Laboratorio IA disponible para iniciar una investigación.';
+
+  view.innerHTML = `
+    <div class="queue-banner">${activeHtml}</div>
+    <div class="grid-cards">
+      ${Object.keys(RESEARCH).map(k => {
+        const r = RESEARCH[k];
+        const lvl = state.research[k] || 0;
+        const cost = getResearchCost(k, lvl);
+        const reqLab = r.req.laboratorio || 1;
+        const meetsReq = labLvl >= reqLab;
+        const disabled = !!state.activeResearch || !meetsReq || !canAfford(node.res, cost);
+        return `
+          <div class="card">
+            <div>
+              <div class="card-head">
+                <span class="card-title">${r.name}</span>
+                <span class="badge">Nivel ${lvl}</span>
+              </div>
+              <p class="card-desc" style="margin-top:6px;">${r.desc}</p>
+              <div style="font-size:0.75rem;color:${meetsReq ? 'var(--accent-2)' : 'var(--danger)'};margin-top:5px;">
+                Requisito: Laboratorio IA Nivel ${reqLab}
+              </div>
+            </div>
+            <div>
+              <div class="cost-line">Costo: <strong>${cost.c}</strong> Cómputo | <strong>${cost.d}</strong> Datos | <strong>${cost.t}</strong> Tokens • ⏱️ ${cost.time}s</div>
+              <button class="btn-primary" style="width:100%;margin-top:8px;" ${disabled ? 'disabled' : ''} onclick="startResearch('${k}')">
+                ${!meetsReq ? 'Requiere Laboratorio' : (state.activeResearch ? 'Investigación en Curso' : `Investigar Nivel ${lvl + 1}`)}
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderTaller(view, node) {
+  const tallerLvl = node.buildings.taller || 0;
+  const qHtml = node.unitQueue
+    ? `⚙️ Compilando: <strong>${node.unitQueue.count}x ${UNITS[node.unitQueue.key].name}</strong> (siguiente en ${Math.ceil(node.unitQueue.remaining)}s)`
+    : 'Taller de Bots listo para compilar.';
+
+  view.innerHTML = `
+    <div class="queue-banner">${qHtml}</div>
+    <div class="grid-cards">
+      ${Object.keys(UNITS).map(k => {
+        const u = UNITS[k];
+        const qty = Math.max(1, parseInt(unitDrafts[k] || 1, 10));
+        const totC = u.cost.c * qty;
+        const totD = u.cost.d * qty;
+        const totT = u.cost.t * qty;
+        const perTime = Math.max(2, Math.ceil(u.time / (1 + Math.max(0, tallerLvl - 1) * 0.15)));
+        const totTime = perTime * qty;
+        const canBuild = tallerLvl >= 1 && !node.unitQueue && canAfford(node.res, { c: totC, d: totD, t: totT });
+        return `
+          <div class="card">
+            <div>
+              <div class="card-head">
+                <span class="card-title">${u.name}</span>
+                <span class="badge">Activos: ${node.units[k] || 0}</span>
+              </div>
+              <p class="card-desc" style="margin-top:5px;">${u.desc}</p>
+              <div style="font-size:0.75rem;color:var(--accent);margin-top:5px;">ATK ${u.atk} • SHD ${u.shd} • HP ${u.hp} • Carga ${u.cap}</div>
+            </div>
+            <div>
+              <div class="cost-line">Total (${qty}x): <strong>${totC}</strong> C | <strong>${totD}</strong> D | <strong>${totT}</strong> T • ⏱️ ${totTime}s</div>
+              <div style="display:flex;gap:6px;margin-top:8px;">
+                <input type="number" min="1" max="500" value="${qty}" style="width:72px;" oninput="unitDrafts['${k}']=this.value;renderAll();" />
+                <button class="btn-primary" style="flex:1;" ${canBuild ? '' : 'disabled'} onclick="buildUnits('${k}')">
+                  ${tallerLvl < 1 ? 'Construye Taller de Bots' : 'Compilar'}
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('')}
+    </div>
+  `;
+}
+
+function renderRadar(view, node) {
+  const rows = [];
+  for (let slot = 1; slot <= 10; slot++) {
+    const myNode = state.nodes.find(n => n.slot === slot);
+    const npc = NPCS.find(n => n.slot === slot);
+    const ev = (state.radarEvents || []).find(e => e.slot === slot);
+    const deb = state.debris[slot];
+
+    let label = '<span style="color:var(--muted);">Espacio Libre (Colonizable)</span>';
+    let actions = `<button class="btn-lime" onclick="launchRoute(${slot}, 'colonize')">Colonizar</button>`;
+
+    if (myNode) {
+      label = `<strong style="color:var(--accent-2);">${myNode.name} (Tu Nodo)</strong>`;
+      actions = myNode.id !== node.id
+        ? `<button class="btn-primary" onclick="launchRoute(${slot}, 'transport')">Enviar Recursos</button>`
+        : '<span class="badge">Nodo Actual</span>';
+    } else if (npc) {
+      label = `<strong style="color:var(--danger);">${npc.name}</strong> <span class="badge">Poder ${npc.rating}</span>`;
+      actions = `
+        <button onclick="launchRoute(${slot}, 'spy')">Espiar</button>
+        <button class="btn-danger" onclick="launchRoute(${slot}, 'attack')">Atacar</button>
+      `;
+    } else if (ev) {
+      const mins = Math.max(1, Math.ceil((ev.expiresAt - Date.now()) / 60000));
+      label = `<strong style="color:var(--warn);">⚡ ${ev.title}</strong> (${mins}m restantes)`;
+      actions = `<button class="btn-warn" onclick="launchRoute(${slot}, 'collect')">Recolectar</button>`;
+    }
+
+    if (deb && (deb.c + deb.d + deb.t > 0)) {
+      label += ` <span class="badge">Escombros: ${deb.c}C / ${deb.d}D</span>`;
+      actions += ` <button onclick="launchRoute(${slot}, 'collect')">Recoger Escombros</button>`;
+    }
+
+    rows.push(`<tr><td><strong>[1:104:${slot}]</strong></td><td>${label}</td><td>${actions}</td></tr>`);
+  }
+
+  view.innerHTML = `
+    <table>
+      <thead><tr><th>Coordenada</th><th>Estado del Sector</th><th>Acciones</th></tr></thead>
+      <tbody>${rows.join('')}</tbody>
+    </table>
+  `;
+}
+
+function renderModules(view, node) {
+  const slotsHtml = [0, 1].map(idx => {
+    const eqId = node.equipped[idx];
+    const eqMod = MODULES_CATALOG.find(m => m.id === eqId);
+    const options = [`<option value="">-- Vacío --</option>`]
+      .concat(state.inventory.map(id => {
+        const m = MODULES_CATALOG.find(x => x.id === id);
+        return `<option value="${id}">${m ? m.name : id}</option>`;
+      })).join('');
+
+    return `
+      <div class="card">
+        <div class="card-head">
+          <span class="card-title">Ranura de Nodo #${idx + 1}</span>
+          <span class="badge">${eqMod ? eqMod.name : 'Sin equipar'}</span>
+        </div>
+        <p class="card-desc">${eqMod ? eqMod.desc : 'Equipa un módulo obtenido en la Deep Web para potenciar este nodo.'}</p>
+        <div style="display:flex;gap:8px;margin-top:6px;">
+          <select style="flex:1;" onchange="equipModule(${idx}, this.value)">${options}</select>
+          ${eqMod ? `<button onclick="equipModule(${idx}, '')">Quitar</button>` : ''}
+        </div>
+      </div>
+    `;
+  }).join('');
+
+  const invHtml = state.inventory.length
+    ? state.inventory.map((id, i) => {
+        const m = MODULES_CATALOG.find(x => x.id === id);
+        return `<div class="route-item"><span><strong>${m.name}</strong> — ${m.desc}</span><button onclick="recycleModule(${i})">Reciclar (+120 D, +45 T)</button></div>`;
+      }).join('')
+    : '<div style="font-size:0.82rem;color:var(--muted);">No tienes módulos guardados en el inventario.</div>';
+
+  view.innerHTML = `
+    <div class="two-col">
+      <div>
+        <h3 style="margin-bottom:8px;font-size:0.95rem;">Módulos Equipados en ${node.name}</h3>
+        <div style="display:grid;gap:10px;">${slotsHtml}</div>
+      </div>
+      <div>
+        <h3 style="margin-bottom:8px;font-size:0.95rem;">Expedición Deep Web & Inventario</h3>
+        <div class="card" style="margin-bottom:10px;">
+          <div class="card-title">Incursión a la Deep Web</div>
+          <p class="card-desc">Explora nodos ocultos para hallar módulos permanentes o alijos de Tokens.</p>
+          <div class="cost-line">Costo: 120 Cómputo | 150 Datos | 40 Tokens</div>
+          <button class="btn-primary" onclick="exploreDeepWeb()">Lanzar Exploración Deep Web</button>
+        </div>
+        ${invHtml}
+      </div>
+    </div>
+  `;
+}
+
+function renderExchange(view, node) {
+  view.innerHTML = `
+    <div class="card" style="max-width:520px;">
+      <div class="card-title">💱 Conversor de Recursos (Exchange)</div>
+      <p class="card-desc">Intercambia excedentes entre Cómputo, Datos y Tokens (tasa comercial con 15% de comisión de red).</p>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;">
+        <div>
+          <label style="font-size:0.75rem;color:var(--muted);">Entregar</label>
+          <select id="convFrom" style="width:100%;margin-top:4px;">
+            <option value="c">Cómputo (${Math.floor(node.res.c)})</option>
+            <option value="d">Datos (${Math.floor(node.res.d)})</option>
+            <option value="t">Tokens (${Math.floor(node.res.t)})</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:0.75rem;color:var(--muted);">Recibir</label>
+          <select id="convTo" style="width:100%;margin-top:4px;">
+            <option value="d">Datos</option>
+            <option value="t" selected>Tokens</option>
+            <option value="c">Cómputo</option>
+          </select>
+        </div>
+      </div>
+      <div style="margin-top:8px;">
+        <label style="font-size:0.75rem;color:var(--muted);">Cantidad a convertir</label>
+        <input id="convAmt" type="number" min="10" value="200" style="width:100%;margin-top:4px;" />
+      </div>
+      <button class="btn-lime" style="margin-top:10px;" onclick="convertResources()">Ejecutar Conversión</button>
+    </div>
+  `;
+}
+
+function renderSim(view) {
+  view.innerHTML = `
+    <div class="two-col">
+      <div class="card">
+        <div class="card-title">⚔️ Simulador Táctico de Combate</div>
+        <p class="card-desc">Prueba enfrentamientos antes de arriesgar tus bots en el Radar.</p>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
+          <div>
+            <strong style="font-size:0.8rem;color:var(--accent);">Tus Bots</strong>
+            <div style="margin-top:6px;">Gusanos: <input id="simMyGusano" type="number" value="${simInputs.myGusano}" style="width:70px;"></div>
+            <div style="margin-top:6px;">Troyanos: <input id="simMyTroyano" type="number" value="${simInputs.myTroyano}" style="width:70px;"></div>
+            <div style="margin-top:6px;">Ransomware: <input id="simMyRansom" type="number" value="${simInputs.myRansom}" style="width:70px;"></div>
+          </div>
+          <div>
+            <strong style="font-size:0.8rem;color:var(--danger);">Rival</strong>
+            <div style="margin-top:6px;">Gusanos: <input id="simEnGusano" type="number" value="${simInputs.enGusano}" style="width:70px;"></div>
+            <div style="margin-top:6px;">Troyanos: <input id="simEnTroyano" type="number" value="${simInputs.enTroyano}" style="width:70px;"></div>
+            <div style="margin-top:6px;">Centinelas: <input id="simEnCentinela" type="number" value="${simInputs.enCentinela}" style="width:70px;"></div>
+          </div>
+        </div>
+        <button class="btn-primary" style="margin-top:10px;" onclick="runCombatSim()">Simular Batalla</button>
+      </div>
+      <div class="card">
+        <div class="card-title">📋 Informe de Simulación</div>
+        <div style="font-size:0.82rem;line-height:1.5;color:#cbd5e1;margin-top:6px;">
+          ${lastSimReport || 'Configura las unidades y presiona "Simular Batalla" para ver el desglose ronda por ronda.'}
+        </div>
+      </div>
+    </div>
+  `;
+}
+
+function renderRanking(view) {
+  const myPts = calcPlayerPoints();
+  const board = [
+    { name: 'Tú (Operador_262)', pts: myPts, isMe: true },
+    ...NPCS.map(n => ({ name: n.name, pts: n.rating, isMe: false }))
+  ].sort((a, b) => b.pts - a.pts);
+
+  view.innerHTML = `
+    <table>
+      <thead><tr><th>Posición</th><th>Operador / IA</th><th>Puntos de Poder</th></tr></thead>
+      <tbody>
+        ${board.map((row, idx) => `
+          <tr style="${row.isMe ? 'background:#132a46;font-weight:700;' : ''}">
+            <td>#${idx + 1}</td>
+            <td>${row.name}</td>
+            <td>${row.pts.toLocaleString()} pts</td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>
+  `;
+}
+
+// Main Loop
+setInterval(() => {
+  const now = Date.now();
+  const dt = (now - state.lastTick) / 1000;
+  state.lastTick = now;
+  advanceSimulation(dt);
+  saveState();
+  renderAll();
+}, 1000);
+
+renderAll();
+</script>
+</body>
+</html>
